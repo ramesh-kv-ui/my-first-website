@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marketplace with Shopping Cart (INR)</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f7f9fa;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+
+        h1 {
+            text-align: center;
+            color: #111;
+            margin-bottom: 30px;
+        }
+
+        /* Layout Split: Store on Left, Cart Sidebar on Right */
+        .main-container {
+            display: flex;
+            gap: 30px;
+            max-width: 1400px;
+            margin: 0 auto;
+            align-items: flex-start;
+        }
+
+        /* Grid Layout for Products */
+        .market-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+            flex: 3; /* Takes up 3/4 of the width */
+        }
+
+        /* Product Card Design */
+        .product-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border: 1px solid #e2e8f0;
+        }
+
+        .category-badge {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            font-weight: bold;
+            padding: 4px 8px;
+            border-radius: 4px;
+            align-self: flex-start;
+            margin-bottom: 10px;
+        }
+
+        /* Category Theme Colors */
+        .badge-grocery { background-color: #e6fffa; color: #00a3c4; }
+        .badge-gifts { background-color: #fff5f5; color: #e53e3e; }
+        .badge-books { background-color: #f0fff4; color: #38a169; }
+        .badge-electronics { background-color: #ebf8ff; color: #3182ce; }
+
+        .product-title { font-size: 1.15rem; margin: 5px 0; }
+        .price { font-size: 1.25rem; font-weight: bold; color: #2d3748; margin: 10px 0; }
+
+        .selection-box { margin: 15px 0; background: #f8fafc; padding: 12px; border-radius: 8px; }
+        .selection-box label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: #4a5568; }
+        select, input[type="number"] { width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; }
+
+        /* The Buttons */
+        .add-to-cart-btn {
+            width: 100%; padding: 12px; font-size: 0.95rem; font-weight: bold; border: none;
+            border-radius: 8px; background-color: #ff9900; color: white; cursor: pointer; transition: all 0.2s ease;
+        }
+        .add-to-cart-btn:hover { background-color: #e68a00; }
+        .add-to-cart-btn:disabled { background-color: #e2e8f0; color: #94a3b8; cursor: not-allowed; }
+
+        /* SHOPPING CART SIDEBAR */
+        .cart-sidebar {
+            flex: 1; /* Takes up 1/4 of the width */
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border: 1px solid #e2e8f0;
+            position: sticky;
+            top: 20px;
+            min-height: 300px;
+        }
+
+        .cart-sidebar h2 { margin-top: 0; font-size: 1.4rem; border-bottom: 2px solid #f1f5f9; padding-bottom: 10px; }
+        .cart-items-list { list-style: none; padding: 0; margin: 0; max-height: 400px; overflow-y: auto; }
+        
+        .cart-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 10px 0; border-bottom: 1px solid #f1f5f9; font-size: 0.9rem;
+        }
+        .cart-item-details { display: flex; flex-direction: column; }
+        .cart-item-option { font-size: 0.75rem; color: #718096; }
+        .cart-item-price { font-weight: bold; color: #2d3748; }
+
+        .cart-empty-msg { color: #a0aec0; text-align: center; margin-top: 40px; font-style: italic; }
+
+        .cart-total {
+            display: flex; justify-content: space-between; font-weight: bold;
+            font-size: 1.2rem; margin-top: 20px; padding-top: 15px; border-top: 2px dashed #e2e8f0;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>✨ Indian Multi-Category Marketplace ✨</h1>
+
+    <div class="main-container">
+        
+        <!-- PRODUCTS DISPLAY AREA -->
+        <div class="market-grid">
+
+            <!-- 1. GROCERY -->
+            <div class="product-card">
+                <div>
+                    <span class="category-badge badge-grocery">Grocery</span>
+                    <h3 class="product-title">Organic Strawberries (250g)</h3>
+                    <div class="price">₹349</div>
+                    <div class="selection-box">
+                        <label for="groceryQty">Select Quantity:</label>
+                        <input type="number" id="groceryQty" min="0" max="10" placeholder="0" oninput="validateGrocery()">
+                    </div>
+                </div>
+                <button id="groceryBtn" class="add-to-cart-btn" disabled onclick="addItemToCart('Organic Strawberries', 349, document.getElementById('groceryQty').value + ' Pack(s)')">Add to Cart</button>
+            </div>
+
+            <!-- 2. GIFTS -->
+            <div class="product-card">
+                <div>
+                    <span class="category-badge badge-gifts">Gifts</span>
+                    <h3 class="product-title">Luxury Festive Gift Hamper</h3>
+                    <div class="price">₹1,499</div>
+                    <div class="selection-box">
+                        <label for="giftWrap">Include Greeting Card?</label>
+                        <select id="giftWrap" onchange="validateGifts()">
+                            <option value="" disabled selected>-- Choose option --</option>
+                            <option value="With Custom Card">Yes, include card (+₹50)</option>
+                            <option value="No Card">No card needed</option>
+                        </select>
+                    </div>
+                </div>
+                <!-- Price updates contextually based on choice in backend logic, here using flat baseline of 1499 for simplicity -->
+                <button id="giftsBtn" class="add-to-cart-btn" disabled onclick="addItemToCart('Luxury Gift Hamper', 1499, document.getElementById('giftWrap').value)">Add to Cart</button>
+            </div>
+
+            <!-- 3. BOOKS -->
+            <div class="product-card">
+                <div>
+                    <span class="category-badge badge-books">Books</span>
+                    <h3 class="product-title">The Art of Coding</h3>
+                    <div class="price">₹599</div>
+                    <div class="selection-box">
+                        <label for="bookFormat">Select Format:</label>
+                        <select id="bookFormat" onchange="validateBooks()">
+                            <option value="" disabled selected>-- Choose format --</option>
+                            <option value="Paperback">Paperback</option>
+                            <option value="Hardcover">Hardcover</option>
+                        </select>
+                    </div>
+                </div>
+                <button id="booksBtn" class="add-to-cart-btn" disabled onclick="addItemToCart('The Art of Coding', 599, document.getElementById('bookFormat').value)">Add to Cart</button>
+            </div>
+
+            <!-- 4. ELECTRONICS -->
+            <div class="product-card">
+                <div>
+                    <span class="category-badge badge-electronics">Electronics</span>
+                    <h3 class="product-title">Wireless ANC Headphones</h3>
+                    <div class="price">₹11,999</div>
+                    <div class="selection-box">
+                        <label for="elecColor">Select Color:</label>
+                        <select id="elecColor" onchange="validateElectronics()">
+                            <option value="" disabled selected>-- Choose color --</option>
+                            <option value="Matte Black">Matte Black</option>
+                            <option value="Platinum Silver">Platinum Silver</option>
+                        </select>
+                    </div>
+                </div>
+                <button id="electronicsBtn" class="add-to-cart-btn" disabled onclick="addItemToCart('Wireless Headphones', 11999, document.getElementById('elecColor').value)">Add to Cart</button>
+            </div>
+
+        </div>
+
+        <!-- THE SHOPPING CART SIDEBAR -->
+        <div class="cart-sidebar">
+            <h2>🛒 Your Cart</h2>
+            
+            <div id="emptyCartMessage" class="cart-empty-msg">Your cart is empty.</div>
+            <ul id="cartItemsList" class="cart-items-list"></ul>
+            
+            <div class="cart-total">
+                <span>Total:</span>
+                <!-- Kept formatting clean with standard integer representation -->
+                <span id="cartTotalValue">₹0</span>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        let cart = [];
+
+        function addItemToCart(name, price, variant) {
+            cart.push({ name: name, price: price, variant: variant });
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const listElement = document.getElementById('cartItemsList');
+            const emptyMessage = document.getElementById('emptyCartMessage');
+            const totalElement = document.getElementById('cartTotalValue');
+            
+            listElement.innerHTML = '';
+            
+            if (cart.length === 0) {
+                emptyMessage.style.display = 'block';
+                totalElement.innerText = '₹0';
+                return;
+            }
+            
+            emptyMessage.style.display = 'none';
+            let totalCost = 0;
+            
+            cart.forEach(item => {
+                totalCost += item.price;
+                
+                const li = document.createElement('li');
+                li.className = 'cart-item';
+                li.innerHTML = `
+                    <div class="cart-item-details">
+                        <strong>${item.name}</strong>
+                        <span class="cart-item-option">Option: ${item.variant}</span>
+                    </div>
+                    <!-- Using the local Indian numbering standard representation -->
+                    <div class="cart-item-price">₹${item.price.toLocaleString('en-IN')}</div>
+                `;
+                listElement.appendChild(li);
+            });
+            
+            totalElement.innerText = `₹${totalCost.toLocaleString('en-IN')}`;
+        }
+
+        // --- ENABLING/DISABLING VALIDATORS ---
+        function validateGrocery() {
+            const qty = document.getElementById('groceryQty').value;
+            document.getElementById('groceryBtn').disabled = (qty <= 0 || qty === "");
+        }
+        function validateGifts() {
+            document.getElementById('giftsBtn').disabled = (document.getElementById('giftWrap').value === "");
+        }
+        function validateBooks() {
+            document.getElementById('booksBtn').disabled = (document.getElementById('bookFormat').value === "");
+        }
+        function validateElectronics() {
+            document.getElementById('electronicsBtn').disabled = (document.getElementById('elecColor').value === "");
+        }
+    </script>
+
+</body>
+</html>
